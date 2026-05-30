@@ -37,13 +37,29 @@ export function AuthProvider({ children }) {
     });
   };
 
+  const signup = async (name, email, password) => {
+    // Simulated API call for sign up
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (name && email && password.length >= 6) {
+          const newUser = { id: 'usr_' + Date.now(), email, name };
+          setUser(newUser);
+          localStorage.setItem("auth_user", JSON.stringify(newUser));
+          resolve(newUser);
+        } else {
+          reject(new Error("Invalid inputs. Please provide a valid name, email, and password (min 6 characters)."));
+        }
+      }, 800);
+    });
+  };
+
   const logout = () => {
     setUser(null);
     localStorage.removeItem("auth_user");
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoaded, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoaded, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,17 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import "./Login.css";
 
 export default function LoginPage() {
-  const { login, user, logout } = useAuth();
+  const { login, signup, user, logout } = useAuth();
+  const [mode, setMode] = useState("login"); // 'login' or 'signup'
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
+
+  useEffect(() => {
+    // Client-side check for mode
+    const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get("mode") === "signup") {
+      setMode("signup");
+    }
+  }, []);
 
   if (user) {
     return (
@@ -38,7 +49,14 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await login(email, password);
+      if (mode === "login") {
+        await login(email, password);
+      } else {
+        if (password !== confirmPassword) {
+          throw new Error("Passwords do not match.");
+        }
+        await signup(name, email, password);
+      }
       router.push("/");
     } catch (err) {
       setError(err.message);
@@ -47,17 +65,38 @@ export default function LoginPage() {
     }
   };
 
+  const toggleMode = (e) => {
+    e.preventDefault();
+    setMode(mode === "login" ? "signup" : "login");
+    setError("");
+  };
+
   return (
     <div className="login-container">
       <div className="login-box glass-panel">
         <div className="login-header">
-          <h2>Welcome Back</h2>
-          <p>Log in to access your premium account</p>
+          <h2>{mode === "login" ? "Welcome Back" : "Create Account"}</h2>
+          <p>{mode === "login" ? "Log in to access your premium account" : "Join the club for exclusive gear"}</p>
         </div>
         
         {error && <div className="error-message">{error}</div>}
         
         <form onSubmit={handleSubmit} className="login-form">
+          {mode === "signup" && (
+            <div className="form-group">
+              <label htmlFor="name">Name</label>
+              <input 
+                type="text" 
+                id="name" 
+                className="form-input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="John Doe"
+                required={mode === "signup"}
+              />
+            </div>
+          )}
+
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input 
@@ -83,14 +122,34 @@ export default function LoginPage() {
               required 
             />
           </div>
+
+          {mode === "signup" && (
+            <div className="form-group">
+              <label htmlFor="confirmPassword">Confirm Password</label>
+              <input 
+                type="password" 
+                id="confirmPassword" 
+                className="form-input"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter your password"
+                required={mode === "signup"}
+              />
+            </div>
+          )}
           
           <button type="submit" className="btn btn-primary w-full" disabled={loading}>
-            {loading ? "Authenticating..." : "Log In"}
+            {loading ? "Processing..." : (mode === "login" ? "Log In" : "Sign Up")}
           </button>
         </form>
         
         <div className="login-footer">
-          <p>Don't have an account? <a href="#" className="text-gradient">Sign up</a></p>
+          <p>
+            {mode === "login" ? "Don't have an account? " : "Already have an account? "}
+            <a href="#" onClick={toggleMode} className="text-gradient">
+              {mode === "login" ? "Sign up" : "Log in"}
+            </a>
+          </p>
         </div>
       </div>
     </div>

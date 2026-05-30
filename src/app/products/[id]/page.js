@@ -6,8 +6,8 @@ import "./ProductDetail.css";
 
 export function generateMetadata({ params }) {
   const product = products.find((p) => p.id === params.id);
-  if (!product) return { title: "Not Found" };
-  return { title: `${product.name} - VibeCart` };
+  if (!product) return { title: "Product Not Found" };
+  return { title: `${product.name} - ShopCart` };
 }
 
 export default function ProductDetailPage({ params }) {

@@ -21,7 +21,10 @@ export default function Home() {
               Shop Now
             </Link>
             <Link href="/login" className="btn btn-secondary">
-              Join the Club
+              Sign In
+            </Link>
+            <Link href="/login?mode=signup" className="btn btn-secondary">
+              Sign Up
             </Link>
           </div>
         </div>

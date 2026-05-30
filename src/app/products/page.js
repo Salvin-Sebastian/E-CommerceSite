@@ -4,7 +4,8 @@ import { products } from "@/data/products";
 import "../Home.css"; // Reuse grid styles
 
 export const metadata = {
-  title: "Shop - VibeCart",
+  title: "Shop - ShopCart",
+  description: "Browse our premium collection",
 };
 
 export default function ProductsPage() {
