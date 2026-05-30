@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
 // Initialize Stripe with the secret key from environment variables
-// It's okay if it's undefined during development, we'll handle the error
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+// Use a dummy key if undefined to prevent build errors on Vercel
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "dummy_key_to_bypass_build_error", {
   apiVersion: "2023-10-16",
 });
 
